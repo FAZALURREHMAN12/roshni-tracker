@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roshni — Load-Shedding Tracker</title>
+<meta name="description" content="Crowdsourced power outage tracker for Pakistan. Report outages, see live status by area, spot patterns.">
+
+<!-- Leaflet (free, no API key) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" id="pulseMark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <span class="brand-name">Roshni <span class="brand-urdu" lang="ur" dir="rtl">روشنی</span></span>
+        <span class="brand-tag">a citizen outage network for Pakistan</span>
+      </div>
+    </div>
+    <nav class="topbar-actions">
+      <span class="city-select-label">City</span>
+      <select id="citySelect" class="city-select">
+        <option value="Lahore">Lahore</option>
+        <option value="Karachi">Karachi</option>
+        <option value="Islamabad">Islamabad</option>
+        <option value="Rawalpindi">Rawalpindi</option>
+        <option value="Faisalabad">Faisalabad</option>
+        <option value="Multan">Multan</option>
+        <option value="Peshawar">Peshawar</option>
+        <option value="Gujranwala">Gujranwala</option>
+      </select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-media" role="img" aria-label="Electricity transmission towers at sunset"></div>
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <p class="eyebrow eyebrow-light">Grid status, reported by the people on it</p>
+      <h1>Is the power out on<br>your street, or just yours?</h1>
+      <p class="hero-urdu" lang="ur" dir="rtl">کیا صرف آپ کے گھر کی بجلی گئی ہے، یا پورے علاقے کی؟</p>
+      <p class="hero-sub">Report an outage in seconds. See what's happening across your area before you call anyone.</p>
+      <a href="#reportPanel" class="btn-hero">Report an outage</a>
+    </div>
+    <div class="hero-stats" id="heroStats">
+      <div class="stat">
+        <span class="stat-number" id="statActive">0</span>
+        <span class="stat-label">active reports</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number" id="statAreas">0</span>
+        <span class="stat-label">areas affected</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number" id="statAvg">—</span>
+        <span class="stat-label">avg. duration (hrs)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="report-panel" id="reportPanel">
+    <div class="panel-head">
+      <p class="eyebrow">Report an outage</p>
+      <h2>Log what's happening on your feeder</h2>
+    </div>
+    <form id="reportForm" class="report-form">
+      <div class="field">
+        <label for="areaInput">Area / neighborhood</label>
+        <input type="text" id="areaInput" placeholder="e.g. Model Town, Gulshan-e-Iqbal" required>
+      </div>
+      <div class="field">
+        <label for="statusInput">Status</label>
+        <select id="statusInput" required>
+          <option value="out">Power is OUT</option>
+          <option value="restored">Power just RESTORED</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="durationInput">Been out for (hours, if known)</label>
+        <input type="number" id="durationInput" min="0" step="0.5" placeholder="e.g. 2">
+      </div>
+      <div class="field field-wide">
+        <label for="noteInput">Note (optional)</label>
+        <input type="text" id="noteInput" placeholder="Any pattern? e.g. 'off every day 6-8pm'">
+      </div>
+      <button type="submit" class="btn-primary">
+        <span class="btn-dot"></span>
+        Submit report
+      </button>
+    </form>
+    <p class="privacy-note">No account or phone number needed — reports are anonymous and visible to everyone using Roshni, shared in real time.</p>
+  </section>
+
+  <section class="map-section">
+    <div class="panel-head">
+      <p class="eyebrow">Live map</p>
+      <h2>Outage reports across <span id="mapCityLabel">Lahore</span></h2>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <section class="board-section">
+    <div class="panel-head">
+      <p class="eyebrow">By area</p>
+      <h2>Which areas are hit hardest</h2>
+    </div>
+    <div id="areaBoard" class="area-board">
+      <p class="empty-state">No reports yet for this city. Be the first to log one above.</p>
+    </div>
+  </section>
+
+  <section class="patterns-section">
+    <div class="panel-head">
+      <p class="eyebrow">Patterns</p>
+      <h2>When outages tend to happen</h2>
+    </div>
+    <div class="patterns-chart" id="patternsChart" aria-label="Outage reports by hour of day"></div>
+    <p class="patterns-caption">Reports logged, grouped by hour of day. More data from more people makes this more accurate.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built to save you the "hamare ilaqe mein bhi bijli gayi hai?" WhatsApp message. Free, open, and yours to extend.</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

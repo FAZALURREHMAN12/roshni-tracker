@@ -1,0 +1,39 @@
+// Firestore Security Rules for Roshni
+//
+// HOW TO APPLY THESE:
+// Firebase console → Firestore Database → Rules tab → paste this in,
+// replacing what's there → Publish.
+//
+// Why this matters: the default "test mode" you started in allows
+// anyone to read AND write anything, and it auto-expires in 30 days
+// (after which nothing will work until you fix the rules anyway).
+// These rules are permanent and add basic validation, while still
+// requiring no login — good fit for a week-1 prototype shared with
+// real users.
+//
+// Anyone can still technically spam fake reports (there's no auth),
+// but they must at least look like valid reports. See "Next steps"
+// in PROJECT_CONTEXT.md for how to tighten this further later
+// (e.g. Firebase Anonymous Auth + per-user rate limiting).
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /reports/{reportId} {
+      allow read: if true;
+
+      allow create: if
+        request.resource.data.area is string &&
+        request.resource.data.area.size() > 0 &&
+        request.resource.data.area.size() < 100 &&
+        request.resource.data.city is string &&
+        request.resource.data.status in ['out', 'restored'] &&
+        request.resource.data.ts is number;
+
+      // Reports are immutable once created — a "confirm this is still
+      // out" feature (see Next steps) should create a new report, not
+      // edit an old one, so this stays locked down.
+      allow update, delete: if false;
+    }
+  }
+}
